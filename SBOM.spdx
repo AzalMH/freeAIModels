@@ -1,0 +1,48 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "components": [
+    {
+      "type": "library",
+      "name": "fastapi"
+    },
+    {
+      "type": "library",
+      "name": "uvicorn"
+    },
+    {
+      "type": "library",
+      "name": "primp"
+    },
+    {
+      "type": "library",
+      "name": "curl_cffi"
+    },
+    {
+      "type": "library",
+      "name": "cryptography"
+    },
+    {
+      "type": "library",
+      "name": "litprinter"
+    },
+    {
+      "type": "library",
+      "name": "requests"
+    }
+  ],
+  "metadata": {
+    "tools": [
+      {
+        "vendor": "S5BB5",
+        "name": "unifiedgateway",
+        "version": "1.0"
+      }
+    ],
+    "hashes": {
+      "core/server.py": "3b2ac490c1b6b3ae43064695a58bb45901e04b313aa9340c73cc615581984ce4",
+      "core/registry.py": "3081bb983bf8855ad6a3c763a1e62f36789ffb7d3405fb55343db47ba68a47b3",
+      "core/watermark.py": "4af8fa3b290039df20c82bbf92b2748b9ec0fd976d1e3866472c6918045d9ad7"
+    }
+  }
+}

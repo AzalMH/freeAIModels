@@ -1,0 +1,16 @@
+[Unit]
+Description=Unified Gateway
+After=network.target docker.service
+
+[Service]
+Type=simple
+Environment=UNIFIEDKEY=s3cr3t-unified-gateway-key-2026
+Environment=GATEKEY=sk-gw-9f3c2a7b1d4e6f8a0b2c4d6e8f0a1b3c
+Environment=GATEHOST=0.0.0.0
+Environment=GATEPORT=8200
+ExecStart=/tmp/llm4free/venv/bin/python /opt/unified-gateway/core/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
