@@ -392,4 +392,4 @@ if __name__ == "__main__":
     msg = response.choices[0].message
     print(msg.content if msg is not None else None)
 
-AUTHOR = "BY: @S5BB5 \ud83d\udd3b\n\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\nChannel\ud83d\udd39: @ABYWQ"
+AUTHOR = "Developer: https://t.me/S5BB5 | Channel: https://t.me/ABYWQ"

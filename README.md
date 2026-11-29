@@ -4,7 +4,7 @@
 
 [![Release](https://img.shields.io/github/v/release/AzalMH/freeAIModels?include_prereleases)](https://github.com/AzalMH/freeAIModels/releases)
 [![SHA256](https://img.shields.io/badge/SHA256-verified-green)](SHA256SUMS)
-[![License](https://img.shields.io/badge/License-FSL--1.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/License-PolyForm--Strict--1.0.0-blue)](LICENSE)
 
 ---
 
@@ -156,14 +156,14 @@ sha256sum dist/unifiedgateway
 ├── verify.sh                # Binary verification
 ├── requirements.txt         # Python deps for source mode
 ├── unifiedgateway.spec      # PyInstaller spec
-└── LICENSE                  # FSL-1.0
+└── LICENSE                  # PolyForm Strict 1.0.0
 ```
 
 ---
 
 ## 📜 License
 
-**FSL-1.0 (Functional Source License)** - See [LICENSE](LICENSE)
+**PolyForm Strict License 1.0.0** - See [LICENSE](LICENSE)
 
 ---
 
@@ -178,6 +178,7 @@ sha256sum dist/unifiedgateway
 ## 📞 Support
 
 - Issues: [GitHub Issues](https://github.com/AzalMH/freeAIModels/issues)
+- Developer: [@S5BB5](https://t.me/S5BB5)
 - Channel: [@ABYWQ](https://t.me/ABYWQ)
 
 ---

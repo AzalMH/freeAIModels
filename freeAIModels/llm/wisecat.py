@@ -370,4 +370,4 @@ if __name__ == "__main__":
         if response.choices[0].message and response.choices[0].message.content:
             print(response.choices[0].message.content)
 
-AUTHOR = "BY: @S5BB5 \ud83d\udd3b\n\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\nChannel\ud83d\udd39: @ABYWQ"
+AUTHOR = "Developer: https://t.me/S5BB5 | Channel: https://t.me/ABYWQ"

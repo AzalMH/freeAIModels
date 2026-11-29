@@ -413,4 +413,4 @@ if __name__ == "__main__":
     for chunk in response:
         if chunk.choices[0].delta.content:
             print(chunk.choices[0].delta.content, end="", flush=True)
-AUTHOR = "BY: @S5BB5 \ud83d\udd3b\n\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\nChannel\ud83d\udd39: @ABYWQ"
+AUTHOR = "Developer: https://t.me/S5BB5 | Channel: https://t.me/ABYWQ"

@@ -450,4 +450,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
 
-AUTHOR = "BY: @S5BB5 \ud83d\udd3b\n\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\u2796\nChannel\ud83d\udd39: @ABYWQ"
+AUTHOR = "Developer: https://t.me/S5BB5 | Channel: https://t.me/ABYWQ"
