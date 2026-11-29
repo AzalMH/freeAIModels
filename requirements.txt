@@ -1,0 +1,10 @@
+# requirements.txt - Runtime dependencies for source mode
+fastapi==0.115.0
+uvicorn==0.30.6
+pydantic==2.9.2
+requests==2.32.3
+pydantic-settings==2.5.2
+litprinter==0.1.0
+tiktoken==0.8.0
+primp==0.5.1
+curl_cffi==0.8.1
