@@ -11,7 +11,7 @@ from core.watermark import printbanner, verify, getbanner
 from core.keys import checkauth
 from core.sanitize import sanitizeexc
 from core.rotation import rotate, shouldrotate, MAXRETRY
-from core.backends import BACKENDS
+from core.backends import freeAIModels
 from core.registry import buildregistry
 
 OWNEDBY = "gateway"
@@ -47,8 +47,8 @@ def whitelabel(data, public):
 def startup():
     printbanner()
     verify()
-    global REGISTRY, BACKENDS, PROVS
-    REGISTRY, BACKENDS, PROVS = buildregistry(BACKENDS)
+    global REGISTRY, PROVS
+    REGISTRY, PROVS = buildregistry(freeAIModels)
     print("loaded models", len(REGISTRY))
 
 
@@ -85,11 +85,10 @@ async def chat(req: Request):
     for attempt in range(MAXRETRY):
         try:
             if target["kind"] == "backend":
-                cfg = BACKENDS[target["backend"]]
                 fwd = dict(body)
                 fwd["model"] = target["model"]
-                headers = {"Authorization": "Bearer " + cfg["key"], "Content-Type": "application/json"}
-                r = requests.post(cfg["url"] + "/chat/completions", headers=headers, json=fwd, stream=stream, timeout=(30, 300))
+                headers = {"Authorization": "Bearer " + target["key"], "Content-Type": "application/json"}
+                r = requests.post(target["url"] + "/chat/completions", headers=headers, json=fwd, stream=stream, timeout=(30, 300))
                 if r.status_code != 200:
                     if shouldrotate(r.status_code):
                         rotate()
