@@ -1,5 +1,3 @@
-clients.conf.bin
-.key
 clients.json
 __pycache__/
 *.pyc

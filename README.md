@@ -7,12 +7,11 @@ Channel: @ABYWQ
 
 ## Layout
 
-- `core/` gateway server, registry, rotation, keys, sanitize, watermark
-- `engine/` provider engine (providers visible, client names removed)
+- `core/` gateway server, registry, backends, rotation, keys, sanitize, watermark
+- `engine/` provider engine (providers visible)
 - `providers/` provider modules (re-exported from engine)
-- `build/` reproducible build, SHA256, SBOM, optional Cython
-- `preflight.py` verifies tor, chrome, node, venv
-- `clients.conf.bin` encrypted client config (distributed separately, never in repo)
+- `build/` SHA256, SBOM
+- `preflight.py` checks tor, chrome, node, venv and offers to install
 
 ## Preflight
 
@@ -23,7 +22,7 @@ python preflight.py
 ## Run
 
 ```
-UNIFIEDKEY=... GATEKEY=... /path/venv/bin/python core/server.py
+GATEKEY=... /path/venv/bin/python core/server.py
 ```
 
 ## Verify

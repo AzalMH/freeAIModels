@@ -11,7 +11,7 @@ from core.watermark import printbanner, verify, getbanner
 from core.keys import checkauth
 from core.sanitize import sanitizeexc
 from core.rotation import rotate, shouldrotate, MAXRETRY
-from core.clientsconf import loadclients
+from core.backends import BACKENDS
 from core.registry import buildregistry
 
 OWNEDBY = "gateway"
@@ -21,7 +21,6 @@ PORT = int(os.environ.get("GATEPORT", "8200"))
 
 app = FastAPI()
 REGISTRY = {}
-BACKENDS = {}
 PROVS = {}
 
 
@@ -49,7 +48,7 @@ def startup():
     printbanner()
     verify()
     global REGISTRY, BACKENDS, PROVS
-    REGISTRY, BACKENDS, PROVS = buildregistry(loadclients())
+    REGISTRY, BACKENDS, PROVS = buildregistry(BACKENDS)
     print("loaded models", len(REGISTRY))
 
 
