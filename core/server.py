@@ -14,6 +14,11 @@ from core.rotation import rotate, shouldrotate, MAXRETRY
 from core.backends import freeAIModels
 from core.registry import buildregistry
 
+try:
+    from core.buildinfo import SOURCEHASH
+except Exception:
+    SOURCEHASH = "dev"
+
 OWNEDBY = "gateway"
 GATEKEY = os.environ.get("GATEKEY", "sk-gw-9f3c2a7b1d4e6f8a0b2c4d6e8f0a1b3c")
 HOST = os.environ.get("GATEHOST", "0.0.0.0")
@@ -50,6 +55,7 @@ def startup():
     global REGISTRY, PROVS
     REGISTRY, PROVS = buildregistry(freeAIModels)
     print("loaded models", len(REGISTRY))
+    print("source", SOURCEHASH)
 
 
 @app.get("/v1/models")

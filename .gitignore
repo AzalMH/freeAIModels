@@ -4,4 +4,6 @@ __pycache__/
 *.so
 *.egg-info/
 build/dist/
+build/unifiedgateway/
+dist/
 *.log
