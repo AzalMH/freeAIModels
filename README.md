@@ -22,6 +22,17 @@ Channel: @ABYWQ
 python preflight.py
 ```
 
+## Setup wizard
+
+On first run the binary shows a setup wizard: it lists missing optional
+components (Tor, Chrome, Node) with download and installed sizes, and asks
+`Install all (a) / choose one by one (c) / skip (s)`. Choosing `a` shows the
+total download size before installing. Re-run it anytime with:
+
+```
+./dist/unifiedgateway --setup
+```
+
 ## Build (reproducible)
 
 ```
