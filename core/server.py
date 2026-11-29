@@ -143,4 +143,7 @@ def streamprovider(res, public):
 
 if __name__ == "__main__":
     import uvicorn
+    from core.setup import runsetup
+    force = "--setup" in sys.argv
+    runsetup(force)
     uvicorn.run(app, host=HOST, port=PORT)
