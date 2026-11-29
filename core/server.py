@@ -76,6 +76,25 @@ def error(status):
     return JSONResponse({"error": {"message": "upstream error", "type": "api_error"}}, status_code=status)
 
 
+def fallback(body, public, stream):
+    for mid, t in REGISTRY.items():
+        if t["kind"] != "provider":
+            continue
+        try:
+            obj = PROVS[t["provider"]]()
+            res = obj.chat.completions.create(model=t["model"], messages=body["messages"], stream=stream)
+            if stream:
+                return StreamingResponse(streamprovider(res, public), media_type="text/event-stream")
+            d = todict(res)
+            ch = d.get("choices")
+            content = (ch[0].get("message") or {}).get("content") if ch else ""
+            if content:
+                return whitelabel(d, public)
+        except Exception:
+            continue
+    return JSONResponse({"error": {"message": "model unavailable", "type": "api_error"}}, status_code=502)
+
+
 @app.post("/v1/chat/completions")
 async def chat(req: Request):
     if not checkauth(req, GATEKEY):
@@ -94,12 +113,15 @@ async def chat(req: Request):
                 fwd = dict(body)
                 fwd["model"] = target["model"]
                 headers = {"Authorization": "Bearer " + target["key"], "Content-Type": "application/json"}
-                r = requests.post(target["url"] + "/chat/completions", headers=headers, json=fwd, stream=stream, timeout=(30, 300))
+                try:
+                    r = requests.post(target["url"] + "/chat/completions", headers=headers, json=fwd, stream=stream, timeout=(30, 300))
+                except requests.RequestException:
+                    return fallback(body, public, stream)
                 if r.status_code != 200:
                     if shouldrotate(r.status_code):
                         rotate()
                         continue
-                    return error(502)
+                    return fallback(body, public, stream)
                 if not stream:
                     return whitelabel(r.json(), public)
                 return StreamingResponse(streambackend(r, public), media_type="text/event-stream")
