@@ -133,7 +133,7 @@ class Tool:
 
 
 class Provider(ABC):
-    """Base class for all normal (non-OpenAI-compatible) engine providers.
+    """Base class for all normal (non-OpenAI-compatible) freeAIModels providers.
 
     Subclasses must implement :meth:`ask` and :meth:`get_message`.
 

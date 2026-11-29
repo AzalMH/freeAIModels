@@ -1,27 +1,27 @@
-"""Modular, engine-agnostic CDP client for engine.
+"""Modular, freeAIModels-agnostic CDP client for freeAIModels.
 
 Public API (unchanged from the legacy single-file version):
 
-* :class:`CDPSession`     — async browser session (engine selectable)
+* :class:`CDPSession`     — async browser session (freeAIModels selectable)
 * :class:`SyncCDPSession` — sync wrapper around the same backend
 * :func:`find_agent_browser`, :func:`stealth_plugin_env` — CLI helpers
 * :func:`launch_stealth_chrome`, :func:`find_chrome_binary` — stealth utils
 * :func:`find_lightpanda_path`, :func:`CDPClient` — new native pieces
 
-Engines (select with ``CDPSession(engine=...)`` or
+Engines (select with ``CDPSession(freeAIModels=...)`` or
 ``ENGINE_BROWSER_ENGINE``):
 
 * ``agent-browser`` — Chrome via the agent-browser CLI (legacy default).
   Stealth plugin clears Cloudflare Turnstile; ~100-300 ms per command.
-* ``lightpanda``    — 40 MB native-speed Zig engine over our own CDP client.
+* ``lightpanda``    — 40 MB native-speed Zig freeAIModels over our own CDP client.
   One persistent TCP/WS connection, ms-level evaluate latency.
 * ``chrome``        — stealth real Chrome driven over our own CDP client
   (Turnstile-capable headless, ms-level latency).
 * ``native``        — auto: lightpanda when headless & installed, else chrome.
 
 All engines must-satisfy the common interface in
-:mod:`engine.browser_requests.backends.base`; the process pool in
-:mod:`engine.browser_requests.browserproc` shares one browser process
+:mod:`freeAIModels.browser_requests.backends.base`; the process pool in
+:mod:`freeAIModels.browser_requests.browserproc` shares one browser process
 across concurrent sessions to keep RAM flat.
 """
 
@@ -61,7 +61,7 @@ class CDPSession:
 
     Args:
         port: External CDP port. When given, the session *connects* to an
-            already-listening engine instead of spawning a new one
+            already-listening freeAIModels instead of spawning a new one
             (native backend — any CDP server incl. lightpanda/Chrome works).
         host: CDP bind host (default ``127.0.0.1``).
         user_data_dir: profile name (agent-browser ``--profile``) or Chrome
@@ -69,7 +69,7 @@ class CDPSession:
         headless: Engine launch mode.
         launch_stealth_chrome: Force the stealth-Chrome native route
             (Turnstile resolving *headless*). Implies a real Chrome.
-        engine: ``"agent-browser" | "lightpanda" | "chrome" | "native"``.
+        freeAIModels: ``"agent-browser" | "lightpanda" | "chrome" | "native"``.
             ``None`` resolves via env / smart defaults (see resolve_engine).
         proxy: HTTP(S)/SOCKS proxy URL (optionally with ``user:pass@``) for
             the launched Chrome. Credentials are answered over CDP so all
@@ -84,7 +84,7 @@ class CDPSession:
         user_data_dir: Optional[str] = None,
         headless: bool = True,
         launch_stealth_chrome: bool = False,
-        engine: Optional[str] = None,
+        freeAIModels: Optional[str] = None,
         proxy: Optional[str] = None,
     ) -> None:
         self.headless = headless
@@ -92,16 +92,16 @@ class CDPSession:
         self.port = port
         self.launch_stealth_chrome = launch_stealth_chrome
         self.user_data_dir = user_data_dir
-        self.engine = resolve_engine(
-            engine,
+        self.freeAIModels = resolve_engine(
+            freeAIModels,
             headless=headless,
             launch_stealth_chrome=launch_stealth_chrome,
             port=port,
         )
-        self.session_id: str = f"engine-{uuid.uuid4().hex[:12]}"
-        plumbed_port = self.port if (self.engine != "agent-browser" or launch_stealth_chrome) else None
+        self.session_id: str = f"freeAIModels-{uuid.uuid4().hex[:12]}"
+        plumbed_port = self.port if (self.freeAIModels != "agent-browser" or launch_stealth_chrome) else None
         self._backend = create_backend(
-            self.engine,
+            self.freeAIModels,
             session_id=self.session_id,
             host=self.host,
             port=plumbed_port,
@@ -122,7 +122,7 @@ class CDPSession:
 
     @property
     def backend(self) -> BaseBackend:
-        """Underlying engine backend (for advanced / diagnostic use)."""
+        """Underlying freeAIModels backend (for advanced / diagnostic use)."""
         return self._backend
 
     # -- public API (dispatched to backend) ---------------------------- #
@@ -139,7 +139,7 @@ class CDPSession:
         return await self._backend.evaluate_js(expression)
 
     async def evaluate_js_stdin(self, expression: str) -> Any:
-        """Execute large JavaScript through the engine's large-input path."""
+        """Execute large JavaScript through the freeAIModels's large-input path."""
         return await self._backend.evaluate_js_stdin(expression)
 
     async def get_user_agent(self) -> str:
@@ -219,7 +219,7 @@ class SyncCDPSession:
         user_data_dir: Optional[str] = None,
         headless: bool = False,
         launch_stealth_chrome: bool = False,
-        engine: Optional[str] = None,
+        freeAIModels: Optional[str] = None,
         proxy: Optional[str] = None,
     ) -> None:
         self._async = CDPSession(
@@ -228,7 +228,7 @@ class SyncCDPSession:
             user_data_dir=user_data_dir,
             headless=headless,
             launch_stealth_chrome=launch_stealth_chrome,
-            engine=engine,
+            freeAIModels=freeAIModels,
             proxy=proxy,
         )
         self.session_id = self._async.session_id
@@ -242,7 +242,7 @@ class SyncCDPSession:
             self._loop = asyncio.new_event_loop()
             self._thread = threading.Thread(
                 target=self._loop.run_forever,
-                name=f"engine-cdp-{self.session_id}",
+                name=f"freeAIModels-cdp-{self.session_id}",
                 daemon=True,
             )
             self._thread.start()

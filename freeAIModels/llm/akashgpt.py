@@ -3,14 +3,14 @@ import time
 import uuid
 from typing import Any, Dict, Generator, List, Literal, Optional, Union, overload
 
-from engine.browser_requests.cdp import CDPSession
-from engine.llm.base import (
+from freeAIModels.browser_requests.cdp import CDPSession
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,
@@ -198,7 +198,7 @@ class AkashGPT(OpenAICompatibleProvider):
 
 if __name__ == "__main__":
     from rich import print
-    from engine.AIutel import timeIt
+    from freeAIModels.AIutel import timeIt
 
     @timeIt
     def main():

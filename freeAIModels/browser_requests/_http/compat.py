@@ -5,7 +5,7 @@ Provider modules use ``curl_cffi.requests.Session()``, module-level
 ``resp.iter_content()`` and ``except CurlError``. This module mirrors that surface
 so a provider migrates by changing **one import line**::
 
-    from engine.browser_requests._http import compat as requests       # was: from curl_cffi import requests
+    from freeAIModels.browser_requests._http import compat as requests       # was: from curl_cffi import requests
 
 Plain calls go through the stdlib transport; calls that pass (or were constructed
 with) ``impersonate=`` transparently route to the optional primp backend via
@@ -344,7 +344,7 @@ class exceptions:  # noqa: N801 - lowercase namespace by intent
 
 # Mirror ``curl_cffi.requests`` so ``import curl_cffi.requests``-style call
 # sites (``curl_cffi.requests.Session`` / ``.exceptions``) map by swapping the
-# import to ``from engine.browser_requests._http import compat as curl_cffi``.
+# import to ``from freeAIModels.browser_requests._http import compat as curl_cffi``.
 requests = sys.modules[__name__]
 
 

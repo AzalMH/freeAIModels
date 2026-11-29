@@ -4,22 +4,22 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, Generator, List, Optional, Union, cast
 
-from engine.browser_requests._http.exceptions import CurlError
+from freeAIModels.browser_requests._http.exceptions import CurlError
 
 # Import curl_cffi for improved request handling
-from engine.browser_requests._http.compat import Session
+from freeAIModels.browser_requests._http.compat import Session
 
 # Attempt to import LitAgent, fallback if not available
-from engine.litagent import LitAgent
+from freeAIModels.litagent import LitAgent
 
 # Import base classes and utility structures
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,

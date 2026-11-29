@@ -8,17 +8,17 @@ import time
 import uuid
 from typing import Any, Dict, Generator, List, Optional, cast
 
-from engine.browser_requests._http.exceptions import CurlError
-from engine.browser_requests._http.compat import Session
+from freeAIModels.browser_requests._http.exceptions import CurlError
+from freeAIModels.browser_requests._http.compat import Session
 
-from engine.litagent import LitAgent
-from engine.llm.base import (
+from freeAIModels.litagent import LitAgent
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,

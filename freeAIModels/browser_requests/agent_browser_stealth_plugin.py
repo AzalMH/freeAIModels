@@ -3,7 +3,7 @@
 
 This is a standard agent-browser plugin: it reads ONE JSON request envelope
 from stdin and writes ONE JSON response to stdout. agent-browser registers it
-from engine import LitAgent
+from freeAIModels import LitAgent
 automatically for every *local* launch (``open`` on a fresh browser) and
 applies the launch mutation below, which is what lets Cloudflare Turnstile
 resolve in a headless browser:
@@ -21,7 +21,7 @@ resolve in a headless browser:
 
 Registered from Python via::
 
-    AGENT_BROWSER_PLUGINS='[{"name":"engine-stealth","command":"<this file>",
+    AGENT_BROWSER_PLUGINS='[{"name":"freeAIModels-stealth","command":"<this file>",
     "capabilities":["launch.mutate"]}]'
 
 Only stdout carries the protocol response (any other output breaks the
@@ -84,10 +84,10 @@ def main() -> None:
             {
                 "success": True,
                 "manifest": {
-                    "name": "engine-stealth",
+                    "name": "freeAIModels-stealth",
                     "capabilities": ["launch.mutate"],
                     "description": (
-                        "engine headless stealth: AutomationControlled off, "
+                        "freeAIModels headless stealth: AutomationControlled off, "
                         "clean UA, webdriver mask init script"
                     ),
                 },

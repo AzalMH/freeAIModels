@@ -19,14 +19,14 @@ from typing import (
     overload,
 )
 
-from engine.browser_requests._http import compat as requests
+from freeAIModels.browser_requests._http import compat as requests
 from litprinter import ic
 
-from engine.AIbase import ModelList, SimpleModelList
+from freeAIModels.AIbase import ModelList, SimpleModelList
 
 # Import the utils for response structures
-from engine.llm.utils import ChatCompletion, ChatCompletionChunk
-from engine.model_fetcher import BackgroundModelFetcher
+from freeAIModels.llm.utils import ChatCompletion, ChatCompletionChunk
+from freeAIModels.model_fetcher import BackgroundModelFetcher
 
 DEFAULT_TIMEOUT = (10.0, 30.0)  # (connect, read) in seconds
 
@@ -494,7 +494,7 @@ class BaseCompletions(ABC):
             **kwargs: Extra arguments forwarded to ``original_create``.
         """
         # Parse tools into Tool objects
-        from engine.llm.utils import ToolCall, ToolFunction
+        from freeAIModels.llm.utils import ToolCall, ToolFunction
 
         tool_objects: List[Tool] = []
         for t in tools or []:
@@ -503,7 +503,7 @@ class BaseCompletions(ABC):
                 continue
 
             if not isinstance(t, dict):
-                # Accept Tool dataclasses from engine.AIbase (a separate
+                # Accept Tool dataclasses from freeAIModels.AIbase (a separate
                 # class) and any object exposing an OpenAI-style to_dict().
                 to_dict = getattr(t, "to_dict", None)
                 if not callable(to_dict):
@@ -574,7 +574,7 @@ class BaseCompletions(ABC):
         # Return a new ChatCompletion with native tool_calls format
         import copy
 
-        from engine.llm.utils import ChatCompletion, ChatCompletionMessage, Choice
+        from freeAIModels.llm.utils import ChatCompletion, ChatCompletionMessage, Choice
 
         orig_choice = response.choices[0]
         new_message = ChatCompletionMessage(

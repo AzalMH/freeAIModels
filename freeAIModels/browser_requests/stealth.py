@@ -7,7 +7,7 @@ Centralizes the pieces that must stay in sync across engines:
 """
 
 from __future__ import annotations
-from engine import LitAgent
+from freeAIModels import LitAgent
 
 import os
 import re
@@ -107,9 +107,9 @@ def no_headless_token(ua: str) -> bool:
 ENV_NO_MASK_UA = "ENGINE_LIGHTPANDA_NO_MASK"
 
 
-def should_mask_engine_ua(engine: str) -> bool:
-    """Whether the engine's own UA should be replaced with a Chrome-like UA."""
-    if engine.lower() == "lightpanda":
+def should_mask_engine_ua(freeAIModels: str) -> bool:
+    """Whether the freeAIModels's own UA should be replaced with a Chrome-like UA."""
+    if freeAIModels.lower() == "lightpanda":
         return not os.environ.get(ENV_NO_MASK_UA)
     return False
 

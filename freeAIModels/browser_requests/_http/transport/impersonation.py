@@ -1,17 +1,17 @@
 """Impersonation transport seam.
 
 Plain requests use the stdlib transport (zero dependencies). Two opt-in upgrades
-route through ``primp`` (an *optional* extra, ``engine[impersonate]``):
+route through ``primp`` (an *optional* extra, ``freeAIModels[impersonate]``):
 
 * ``impersonate="chrome124"`` — real browser TLS/JA3 + HTTP/2 fingerprints for
   the fingerprint-sensitive scraping sites.
 * ``http2=True`` (no impersonation) — plain HTTP/2 without any browser profile.
 
 If ``primp`` is not installed, an impersonation request transparently degrades to
-the stdlib ordered-header engine and an ``http2`` request degrades to HTTP/1.1,
+the stdlib ordered-header freeAIModels and an ``http2`` request degrades to HTTP/1.1,
 instead of raising — so the optional dependency is genuinely optional.
 
-This seam is the single integration point for swapping the impersonation engine
+This seam is the single integration point for swapping the impersonation freeAIModels
 without touching any call site.
 """
 
@@ -127,8 +127,8 @@ class _PrimpBase:
         except Exception as ex:  # broken/partial native install also lands here
             raise MissingRequirementsError(
                 "the primp transport requires the optional 'primp' backend. "
-                "Install it with `pip install engine[impersonate]`, or use "
-                "backend='stdlib' for the header-only engine."
+                "Install it with `pip install freeAIModels[impersonate]`, or use "
+                "backend='stdlib' for the header-only freeAIModels."
             ) from ex
         self._primp = primp
         self._clients: dict[tuple, Any] = {}
@@ -256,7 +256,7 @@ class StdImpersonationTransport:
 
     Beats header-order / header-set based bot checks. It cannot fake the TLS
     ClientHello (JA3) or HTTP/2 fingerprint — install the optional ``primp``
-    backend (``engine[impersonate]``) for fingerprint walls such as Cloudflare.
+    backend (``freeAIModels[impersonate]``) for fingerprint walls such as Cloudflare.
     """
 
     def __init__(self, impersonate: str) -> None:
@@ -290,7 +290,7 @@ class StdImpersonationTransport:
 # Synthetic values the plain client stamps on every request. primp supplies the
 # real browser versions, so drop these before handing headers to the backend.
 _SYNTHETIC: dict[str, str] = {
-    "user-agent": "engine-http/1.0 (+stdlib)",
+    "user-agent": "freeAIModels-http/1.0 (+stdlib)",
     "connection": "keep-alive",
     "accept-encoding": "gzip, deflate",
     "accept": "*/*",
@@ -393,8 +393,8 @@ def get_sync_transport(
 
     * ``"primp"`` (default) — real TLS/JA3 impersonation (or plain HTTP/2) when
       ``primp`` is installed; a missing/broken install degrades transparently to
-      the stdlib engine rather than raising.
-    * ``"stdlib"`` — always the pure-stdlib ordered-header engine (HTTP/1.1).
+      the stdlib freeAIModels rather than raising.
+    * ``"stdlib"`` — always the pure-stdlib ordered-header freeAIModels (HTTP/1.1).
     * any other name — looked up in the backend registry.
     """
     if impersonate is None:
@@ -409,7 +409,7 @@ def get_sync_transport(
     if backend == "primp":
         # Prefer the real TLS/JA3 backend when primp imports cleanly; a missing
         # *or* broken install transparently degrades to the ordered-header
-        # stdlib engine instead of raising.
+        # stdlib freeAIModels instead of raising.
         try:
             return PrimpImpersonationTransport(target)
         except MissingRequirementsError:

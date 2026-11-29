@@ -3,10 +3,10 @@ WATCH_URL = "https://www.youtube.com/watch?v={video_id}"
 
 class engineE(Exception):
     """
-    Base exception class for all engine related errors.
+    Base exception class for all freeAIModels related errors.
 
-    This class serves as the root for all custom exceptions raised by the engine library.
-    It provides a common base for catching and handling errors specific to engine.
+    This class serves as the root for all custom exceptions raised by the freeAIModels library.
+    It provides a common base for catching and handling errors specific to freeAIModels.
     """
 
     pass

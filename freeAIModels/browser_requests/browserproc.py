@@ -1,19 +1,19 @@
 """Browser process discovery, launching and a refcounted process pool.
 
-Owns one shared browser engine per port so that dozens of provider sessions
+Owns one shared browser freeAIModels per port so that dozens of provider sessions
 across the codebase reuse a single browser process — that is the "low RAM"
 half of this package's design (a shared, refcounted browser pool):
 
 * :func:`acquire` returns a running CDP endpoint, launching ``lightpanda``
   or stealth Chrome only when nothing is listening yet;
-* :func:`release` drops a refcount; the engine shuts down once the last
+* :func:`release` drops a refcount; the freeAIModels shuts down once the last
   session closes (or via :func:`shutdown_all` from ``atexit``).
 
 Note on UA policy: lightpanda deliberately forbids impersonating other
 browsers (its ``--user-agent`` flag rejects any value containing
 ``"Mozilla"``); the CDP ``Network/Emulation.setUserAgentOverride`` commands
 are accepted but ignored by current builds. Stealth-critical flows should
-use the ``chrome`` engine (our launcher already sets a clean, non-
+use the ``chrome`` freeAIModels (our launcher already sets a clean, non-
 HeadlessChrome UA plus ``--disable-blink-features=AutomationControlled``).
 """
 
@@ -184,7 +184,7 @@ def launch_stealth_chrome(
         profile_dir = user_data_dir
         flags.append(f"--user-data-dir={profile_dir}")
     elif headless:
-        profile_dir = tempfile.mkdtemp(prefix="engine-chrome-")
+        profile_dir = tempfile.mkdtemp(prefix="freeAIModels-chrome-")
         flags.append(f"--user-data-dir={profile_dir}")
 
     flags.append("about:blank")
@@ -271,7 +271,7 @@ class _Lease:
     proc: Optional[subprocess.Popen]
     profile: Optional[str]
     refs: int = 0
-    engine: str = "unknown"
+    freeAIModels: str = "unknown"
     user_data_dir: Optional[str] = None
     proxy: Optional[str] = None
 
@@ -298,20 +298,20 @@ def _get_pool_lock() -> asyncio.Lock:
 
 
 async def _compatible_running_lease(
-    engine: str, host: str, user_data_dir: Optional[str], proxy: Optional[str] = None
+    freeAIModels: str, host: str, user_data_dir: Optional[str], proxy: Optional[str] = None
 ) -> Optional[Tuple[str, int]]:
-    """Find a live engine lease we can share (same engine + profile + proxy).
+    """Find a live freeAIModels lease we can share (same freeAIModels + profile + proxy).
 
     Chrome leases are only shared when the profile *and* proxy match, since a
     proxy is baked into the launch flags; lightpanda is always shareable.
     """
     want_proxy = resolve_proxy_str(proxy)
     for key, lease in _POOL.items():
-        if key[0] != host or lease.engine != engine or lease.refs == 0:
+        if key[0] != host or lease.freeAIModels != freeAIModels or lease.refs == 0:
             continue
-        if engine == "chrome" and (lease.user_data_dir or None) != (user_data_dir or None):
+        if freeAIModels == "chrome" and (lease.user_data_dir or None) != (user_data_dir or None):
             continue
-        if engine == "chrome" and (lease.proxy or None) != want_proxy:
+        if freeAIModels == "chrome" and (lease.proxy or None) != want_proxy:
             continue
         if await asyncio.to_thread(cdp_alive, host, key[1]):
             return key
@@ -319,7 +319,7 @@ async def _compatible_running_lease(
 
 
 async def acquire(
-    engine: str,
+    freeAIModels: str,
     host: str,
     port: Optional[int],
     headless: bool = True,
@@ -327,19 +327,19 @@ async def acquire(
     mask_user_agent: bool = True,
     proxy: Optional[str] = None,
 ) -> Tuple[str, int, bool]:
-    """Get (or start) a CDP endpoint for ``engine`` and hold a refcount slot.
+    """Get (or start) a CDP endpoint for ``freeAIModels`` and hold a refcount slot.
 
-    Sessions with matching engine/profile/proxy reuse ONE launched browser
+    Sessions with matching freeAIModels/profile/proxy reuse ONE launched browser
     process; Chrome-style engines additionally require an equal
     ``user_data_dir`` *and* ``proxy`` for sharing (both are baked into the
     launch flags).
 
     Args:
-        engine: ``"lightpanda"`` or ``"chrome"``. ``"chrome"`` reuses any
+        freeAIModels: ``"lightpanda"`` or ``"chrome"``. ``"chrome"`` reuses any
             listening CDP endpoint first (Chrome, Chromium, ...).
         host: Bind host.
         port: Requested port; ``None`` picks a free port (and prefers
-            sharing an already-running engine of the same kind).
+            sharing an already-running freeAIModels of the same kind).
         headless: Passed to the Chrome launcher.
         user_data_dir: Chrome profile dir (persistent profile).
         mask_user_agent: For lightpanda: try to override its own UA at the
@@ -357,10 +357,10 @@ async def acquire(
         # Explicit port: adopt whatever listens there (no pool bookkeeping).
         if port is not None:
             if not await asyncio.to_thread(cdp_alive, host, port):
-                if engine == "lightpanda":
+                if freeAIModels == "lightpanda":
                     if find_lightpanda_path() is None:
                         raise RuntimeError(
-                            "engine 'lightpanda' requested but no lightpanda "
+                            "freeAIModels 'lightpanda' requested but no lightpanda "
                             "binary found (env ENGINE_LIGHTPANDA or PATH)"
                         )
                     proc = await asyncio.to_thread(launch_lightpanda, port, host)
@@ -369,30 +369,30 @@ async def acquire(
                             f"lightpanda failed to start on {host}:{port}"
                         )
                     _POOL[(host, port)] = _Lease(
-                        proc=proc, profile=None, engine="lightpanda"
+                        proc=proc, profile=None, freeAIModels="lightpanda"
                     )
-                elif engine == "chrome":
+                elif freeAIModels == "chrome":
                     proc, profile_dir = await asyncio.to_thread(
                         launch_stealth_chrome, port, host, user_data_dir, headless, proxy
                     )
                     if proc is not None:
                         _POOL[(host, port)] = _Lease(
-                            proc=proc, profile=profile_dir, engine="chrome",
+                            proc=proc, profile=profile_dir, freeAIModels="chrome",
                             user_data_dir=user_data_dir, proxy=proxy,
                         )
                 else:
-                    raise ValueError(f"unknown engine: {engine}")
+                    raise ValueError(f"unknown freeAIModels: {freeAIModels}")
                 key = (host, port)
             else:
                 key = None  # adopted external endpoint — nothing to release
         else:
-            key = await _compatible_running_lease(engine, host, user_data_dir, proxy)
+            key = await _compatible_running_lease(freeAIModels, host, user_data_dir, proxy)
             if key is None:
                 port = free_port()
-                if engine == "lightpanda":
+                if freeAIModels == "lightpanda":
                     if find_lightpanda_path() is None:
                         raise RuntimeError(
-                            "engine 'lightpanda' requested but no lightpanda "
+                            "freeAIModels 'lightpanda' requested but no lightpanda "
                             "binary found (env ENGINE_LIGHTPANDA or PATH)"
                         )
                     proc = await asyncio.to_thread(launch_lightpanda, port, host)
@@ -401,32 +401,32 @@ async def acquire(
                             f"lightpanda failed to start on {host}:{port}"
                         )
                     key = (host, port)
-                    _POOL[key] = _Lease(proc=proc, profile=None, engine="lightpanda")
-                elif engine == "chrome":
+                    _POOL[key] = _Lease(proc=proc, profile=None, freeAIModels="lightpanda")
+                elif freeAIModels == "chrome":
                     proc, profile_dir = await asyncio.to_thread(
                         launch_stealth_chrome, port, host, user_data_dir, headless, proxy
                     )
                     if proc is not None:
                         key = (host, port)
                         _POOL[key] = _Lease(
-                            proc=proc, profile=profile_dir, engine="chrome",
+                            proc=proc, profile=profile_dir, freeAIModels="chrome",
                             user_data_dir=user_data_dir, proxy=proxy,
                         )
                     else:
                         key = None  # external already running on that port
                 else:
-                    raise ValueError(f"unknown engine: {engine}")
+                    raise ValueError(f"unknown freeAIModels: {freeAIModels}")
 
         if key is None:
             if port is None:  # pragma: no cover — explicit path always has a port
                 raise RuntimeError("internal: no port resolved")
             return host, port, False
-        lease = _POOL.setdefault(key, _Lease(proc=None, profile=None, engine=engine))
+        lease = _POOL.setdefault(key, _Lease(proc=None, profile=None, freeAIModels=freeAIModels))
         lease.refs += 1
         return key[0], key[1], True
 
 
-async def release(host: str, port: int, engine: str = "chrome") -> None:
+async def release(host: str, port: int, freeAIModels: str = "chrome") -> None:
     """Drop one refcount slot; stop the browser at zero (if we launched it)."""
     async with _get_pool_lock():
         key = (host, port)
@@ -474,12 +474,12 @@ def shutdown_all() -> None:
 atexit.register(shutdown_all)
 
 
-async def ensure_running(engine: str, host: Optional[str] = None,
+async def ensure_running(freeAIModels: str, host: Optional[str] = None,
                          port: Optional[int] = None, headless: bool = True,
                          user_data_dir: Optional[str] = None,
                          proxy: Optional[str] = None) -> Tuple[str, int]:
     """Simpler acquire that ignores the refcount bookkeeping bool."""
     h, p, _ = await acquire(
-        engine, host or "127.0.0.1", port, headless, user_data_dir, proxy=proxy
+        freeAIModels, host or "127.0.0.1", port, headless, user_data_dir, proxy=proxy
     )
     return h, p

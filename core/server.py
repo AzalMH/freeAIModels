@@ -5,8 +5,6 @@ import requests
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 
-sys.path.insert(0, "/opt/unified-gateway")
-
 from core.watermark import printbanner, verify, getbanner
 from core.keys import checkauth
 from core.rotation import rotate, shouldrotate, MAXRETRY
@@ -17,6 +15,19 @@ try:
     from core.buildinfo import SOURCEHASH
 except Exception:
     SOURCEHASH = "dev"
+
+FALLBACK_PROVIDERS = [
+    ("Gemini", "gemini-3.6-flash"),
+    ("GptFree", "gpt-4o"),
+    ("Toolbaz", "toolbaz-v5"),
+    ("IBM", "granite-reasoning-deep"),
+    ("Netwrck", "inclusionai/ling-3.0-flash"),
+    ("NoteGPT", "gpt-4.1-mini"),
+    ("ChatJimmy", "llama3.1-8B"),
+    ("K2Think", "IFM/K2-Horizon-375B-A23B"),
+]
+
+_provider_cache = {}
 
 OWNEDBY = "gateway"
 GATEKEY = os.environ.get("GATEKEY", "sk-gw-9f3c2a7b1d4e6f8a0b2c4d6e8f0a1b3c")
@@ -76,25 +87,27 @@ def error(status):
 
 
 def fallback(body, public, stream):
-    tried = 0
-    for mid, t in REGISTRY.items():
-        if t["kind"] != "provider":
-            continue
-        if tried >= 8:
-            break
-        tried += 1
-        try:
-            obj = PROVS[t["provider"]]()
-            res = obj.chat.completions.create(model=t["model"], messages=body["messages"], stream=stream)
-            if stream:
-                return StreamingResponse(streamprovider(res, public), media_type="text/event-stream")
-            d = todict(res)
-            ch = d.get("choices")
-            content = (ch[0].get("message") or {}).get("content") if ch else ""
-            if content:
-                return whitelabel(d, public)
-        except Exception:
-            continue
+    for provider_name, model_name in FALLBACK_PROVIDERS:
+        for attempt in range(2):
+            try:
+                obj = _provider_cache.get(provider_name)
+                if obj is None:
+                    obj = PROVS[provider_name]()
+                    _provider_cache[provider_name] = obj
+                res = obj.chat.completions.create(model=model_name, messages=body["messages"], stream=stream)
+                if stream:
+                    return StreamingResponse(streamprovider(res, public), media_type="text/event-stream")
+                d = todict(res)
+                ch = d.get("choices")
+                content = (ch[0].get("message") or {}).get("content") if ch else ""
+                if content:
+                    return whitelabel(d, public)
+            except Exception as e:
+                if hasattr(e, 'status_code') and e.status_code in (402, 403, 429):
+                    rotate()
+                    if attempt == 0:
+                        continue
+                continue
     return JSONResponse({"error": {"message": "model unavailable", "type": "api_error"}}, status_code=502)
 
 
@@ -108,38 +121,70 @@ async def chat(req: Request):
         return JSONResponse({"error": {"message": "model not found", "type": "invalid_request_error"}}, status_code=404)
 
     target = REGISTRY[public]
-    stream = bool(body.get("stream", False))
+    client_stream = bool(body.get("stream", False))
 
     for attempt in range(MAXRETRY):
         try:
             if target["kind"] == "backend":
                 fwd = dict(body)
                 fwd["model"] = target["model"]
+                fwd["stream"] = True
                 headers = {"Authorization": "Bearer " + target["key"], "Content-Type": "application/json"}
                 try:
-                    r = requests.post(target["url"] + "/chat/completions", headers=headers, json=fwd, stream=stream, timeout=(30, 300))
+                    r = requests.post(target["url"] + "/chat/completions", headers=headers, json=fwd, stream=True, timeout=(30, 300))
                 except requests.RequestException:
-                    return fallback(body, public, stream)
+                    return fallback(body, public, client_stream)
                 if r.status_code != 200:
                     if shouldrotate(r.status_code):
                         rotate()
                         continue
-                    return fallback(body, public, stream)
-                if not stream:
-                    return whitelabel(r.json(), public)
-                return StreamingResponse(streambackend(r, public), media_type="text/event-stream")
+                    return fallback(body, public, client_stream)
+                if client_stream:
+                    return StreamingResponse(streambackend(r, public), media_type="text/event-stream")
+                full = ""
+                for raw in r.iter_lines(decode_unicode=False):
+                    if not raw:
+                        continue
+                    line = raw.decode("utf-8", errors="replace")
+                    if not line.startswith("data: "):
+                        continue
+                    payload = line[6:]
+                    if payload == "[DONE]":
+                        break
+                    try:
+                        obj = json.loads(payload)
+                        ch = obj.get("choices")
+                        if ch:
+                            delta = ch[0].get("delta") or {}
+                            if delta.get("content"):
+                                full += delta["content"]
+                            elif delta.get("reasoning"):
+                                full += delta["reasoning"]
+                            elif delta.get("reasoning_content"):
+                                full += delta["reasoning_content"]
+                    except Exception:
+                        continue
+                return whitelabel({"id": f"chatcmpl-{public}", "object": "chat.completion", "model": public, "choices": [{"index": 0, "message": {"role": "assistant", "content": full}, "finish_reason": "stop"}]}, public)
             else:
-                obj = PROVS[target["provider"]]()
-                res = obj.chat.completions.create(model=target["model"], messages=body["messages"], stream=stream)
-                if stream:
+                provider_name = target["provider"]
+                obj = _provider_cache.get(provider_name)
+                if obj is None:
+                    obj = PROVS[provider_name]()
+                    _provider_cache[provider_name] = obj
+                res = obj.chat.completions.create(model=target["model"], messages=body["messages"], stream=client_stream)
+                if client_stream:
                     return StreamingResponse(streamprovider(res, public), media_type="text/event-stream")
-                return whitelabel(todict(res), public)
+                d = todict(res)
+                ch = d.get("choices")
+                content = (ch[0].get("message") or {}).get("content") if ch else ""
+                if content:
+                    return whitelabel(d, public)
         except Exception as e:
             if attempt + 1 < MAXRETRY:
                 rotate()
                 continue
-            return JSONResponse({"error": {"message": "model unavailable", "type": "api_error"}}, status_code=502)
-    return error(502)
+            return fallback(body, public, client_stream)
+    return fallback(body, public, client_stream)
 
 
 def streambackend(r, public):

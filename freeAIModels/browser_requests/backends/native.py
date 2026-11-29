@@ -1,8 +1,8 @@
 """Native CDP backend — speaks raw Chrome DevTools Protocol over our own
 zero-dependency WebSocket client (:mod:`..native_ws` + :mod:`..native_cdp`).
 
-One persistent browser-level connection drives any CDP-speaking engine:
-* **lightpanda** — the ~40 MB Zig headless engine (started on demand);
+One persistent browser-level connection drives any CDP-speaking freeAIModels:
+* **lightpanda** — the ~40 MB Zig headless freeAIModels (started on demand);
 * **chrome** — real/stealth Chrome with ``--disable-blink-features=
   AutomationControlled`` (Turnstile-capable headless).
 
@@ -29,12 +29,12 @@ from .base import BaseBackend
 class NativeCDPBackend(BaseBackend):
     """Generic CDP backend for lightpanda / Chrome / any CDP endpoint."""
 
-    engine = "native"
+    freeAIModels = "native"
 
     def __init__(
         self,
         session_id: str,
-        engine: Optional[str] = None,
+        freeAIModels: Optional[str] = None,
         host: str = "127.0.0.1",
         port: Optional[int] = None,
         user_data_dir: Optional[str] = None,
@@ -48,13 +48,13 @@ class NativeCDPBackend(BaseBackend):
 
         Args:
             session_id: Cosmetic id carried over from the facade.
-            engine: ``"chrome"`` or ``"lightpanda"`` (shared process pool key).
+            freeAIModels: ``"chrome"`` or ``"lightpanda"`` (shared process pool key).
             host: CDP host to bind/connect.
             port: CDP port; ``None`` picks a free one for newly launched
                 browsers, or adopts anything already listening.
             headless: Chrome launch mode (lightpanda is always headless).
             user_data_dir: persistent Chrome profile directory.
-            mask_user_agent: try a CDP-level UA override (engine-dependent).
+            mask_user_agent: try a CDP-level UA override (freeAIModels-dependent).
             load_wait: max seconds to wait for navigation loads/events.
             proxy: HTTP(S)/SOCKS proxy for the launched Chrome. Credentials are
                 applied over CDP (``Fetch.authRequired``) so the in-page
@@ -63,7 +63,7 @@ class NativeCDPBackend(BaseBackend):
         Unused args are accepted for uniform registry construction.
         """
         self.session_id = session_id
-        self.engine_name = "lightpanda" if (engine or "chrome") == "lightpanda" else "chrome"
+        self.engine_name = "lightpanda" if (freeAIModels or "chrome") == "lightpanda" else "chrome"
         self.host = host
         self.port = port
         self.headless = headless
@@ -90,10 +90,10 @@ class NativeCDPBackend(BaseBackend):
         return self._client is not None and self._client.connected
 
     async def start(self) -> None:
-        """Launch/attach the engine, open a tab, enable domains.
+        """Launch/attach the freeAIModels, open a tab, enable domains.
 
         On any failure the process-pool lease is released again so a broken
-        engine never leaks a browser process.
+        freeAIModels never leaks a browser process.
         """
         if self.started:
             return
@@ -145,7 +145,7 @@ class NativeCDPBackend(BaseBackend):
         except CDPError:
             ic(f"stealth init script rejected by {self.engine_name}")
 
-        # Mask the engine's own identity (e.g. lightpanda's ``Lightpanda/1.0``
+        # Mask the freeAIModels's own identity (e.g. lightpanda's ``Lightpanda/1.0``
         # HTTP header + sec-ch-ua) with a genuine Chrome UA.
         if self.mask_user_agent and self.engine_name == "lightpanda":
             from ..stealth import masked_chrome_user_agent
@@ -184,7 +184,7 @@ class NativeCDPBackend(BaseBackend):
         * Anonymous proxy: no patterns, so nothing is intercepted (``--proxy-server``
           alone routes the traffic) and there is no per-request overhead.
 
-        Only applies to the Chrome engine.
+        Only applies to the Chrome freeAIModels.
         """
         if self.engine_name != "chrome" or self._proxy_spec is None:
             return

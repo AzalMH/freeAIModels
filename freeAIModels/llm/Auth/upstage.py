@@ -8,10 +8,10 @@ import time
 import uuid
 from typing import Any, Dict, Generator, List, Optional, cast
 
-from engine.browser_requests._http.exceptions import CurlError
-from engine.browser_requests._http.compat import Session
+from freeAIModels.browser_requests._http.exceptions import CurlError
+from freeAIModels.browser_requests._http.compat import Session
 
-from engine.litagent import LitAgent
+from freeAIModels.litagent import LitAgent
 
 from ..base import BaseChat, BaseCompletions, OpenAICompatibleProvider, SimpleModelList
 from ..utils import (
@@ -278,7 +278,7 @@ class Upstage(OpenAICompatibleProvider):
         - solar-pro-3: Upstage Solar Pro 3 (default)
 
     Examples:
-        >>> from engine.llm import Upstage
+        >>> from freeAIModels.llm import Upstage
         >>> client = Upstage(api_key="YOUR_API_KEY")
         >>> response = client.chat.completions.create(
         ...     model="solar-pro-3",

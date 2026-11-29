@@ -1,6 +1,6 @@
 """Proxy-URL parsing helpers for browser-level proxy routing.
 
-The HTTP proxy strings produced by :class:`engine.Extra.proxy_manager.ProxyManager`
+The HTTP proxy strings produced by :class:`freeAIModels.Extra.proxy_manager.ProxyManager`
 embed credentials in the userinfo component (e.g.
 ``http://<token>:1@host:port``) where the username is percent-encoded.
 Chrome's ``--proxy-server`` flag takes *no* credentials, so the proxy is split
@@ -47,7 +47,7 @@ def resolve_proxy_str(proxy: ProxyLike) -> Optional[str]:
     """Normalize a proxy argument to a single URL string (or ``None``).
 
     Accepts a URL string or the ``{"http"/"https": url}`` dict returned by
-    :meth:`engine.Extra.proxy_manager.ProxyManager.get`.
+    :meth:`freeAIModels.Extra.proxy_manager.ProxyManager.get`.
     """
     if not proxy:
         return None

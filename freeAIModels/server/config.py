@@ -1,5 +1,5 @@
 """
-Configuration management for the engine API server.
+Configuration management for the freeAIModels API server.
 """
 
 import os

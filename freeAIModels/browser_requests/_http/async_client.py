@@ -1,7 +1,7 @@
 """Asynchronous httpx-style client.
 
 Shares request preparation with :mod:`.client` and the transport seam with
-:mod:`engine.browser_requests._http.transport`. The transport runs blocking I/O on an executor
+:mod:`freeAIModels.browser_requests._http.transport`. The transport runs blocking I/O on an executor
 (see ``transport/std_async.py``), giving a correct ``await`` API on top of the
 single shared framing implementation.
 """

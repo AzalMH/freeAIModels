@@ -4,24 +4,18 @@ WORKING = [
     "TypliAI",
     "Gemini",
     "GptFree",
-    "WiseCat",
     "Toolbaz",
-    "NoteGPT",
     "Netwrck",
-    "Liquid",
-    "K2Think",
+    "NoteGPT",
     "ChatJimmy",
-    "ChatBotChatApp",
-    "AskMeAI",
-    "AkashGPT",
+    "K2Think",
     "IBM",
 ]
 
 
 def loadproviders():
-    sys.path.insert(0, "/opt/unified-gateway")
-    from engine.server.providers import initialize_provider_map
-    from engine.server.config import AppConfig
+    from freeAIModels.server.providers import initialize_provider_map
+    from freeAIModels.server.config import AppConfig
     initialize_provider_map()
     out = {}
     for name, obj in AppConfig.provider_map.items():

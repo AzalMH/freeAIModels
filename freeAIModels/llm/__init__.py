@@ -1,4 +1,4 @@
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     FunctionDefinition,
@@ -9,7 +9,7 @@ from engine.llm.base import (
     ToolDefinition,
 )
 
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,
@@ -28,7 +28,7 @@ from engine.llm.utils import (
     get_system_prompt,
 )
 
-from engine.llm.Auth import (
+from freeAIModels.llm.Auth import (
     Cerebras,
     DeepAI,
     Groq,
@@ -44,20 +44,20 @@ from engine.llm.Auth import (
     TextPollinations,
 )
 
-from engine.llm.askmeai import AskMeAI
-from engine.llm.chatjimmy import ChatJimmy
-from engine.llm.akashgpt import AkashGPT
-from engine.llm.chatbotchatapp import ChatBotChatApp
-from engine.llm.gemini import Gemini
-from engine.llm.gptfree import GptFree
-from engine.llm.ibm import IBM
-from engine.llm.k2think import K2Think
-from engine.llm.liquid import Liquid
-from engine.llm.netwrck import Netwrck
-from engine.llm.notegpt import NoteGPT
-from engine.llm.toolbaz import Toolbaz
-from engine.llm.typliai import TypliAI
-from engine.llm.wisecat import WiseCat
+from freeAIModels.llm.askmeai import AskMeAI
+from freeAIModels.llm.chatjimmy import ChatJimmy
+from freeAIModels.llm.akashgpt import AkashGPT
+from freeAIModels.llm.chatbotchatapp import ChatBotChatApp
+from freeAIModels.llm.gemini import Gemini
+from freeAIModels.llm.gptfree import GptFree
+from freeAIModels.llm.ibm import IBM
+from freeAIModels.llm.k2think import K2Think
+from freeAIModels.llm.liquid import Liquid
+from freeAIModels.llm.netwrck import Netwrck
+from freeAIModels.llm.notegpt import NoteGPT
+from freeAIModels.llm.toolbaz import Toolbaz
+from freeAIModels.llm.typliai import TypliAI
+from freeAIModels.llm.wisecat import WiseCat
 
 __all__ = [
     "OpenAICompatibleProvider",

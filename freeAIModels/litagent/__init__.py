@@ -2,7 +2,7 @@
 LitAgent - A lit user agent generator with infinite possibilities! 🔥
 
 Examples:
->>> from engine import LitAgent
+>>> from freeAIModels import LitAgent
 >>> agent = LitAgent()
 >>>
 >>> # Get random user agents

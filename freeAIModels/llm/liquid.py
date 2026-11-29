@@ -8,15 +8,15 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional
 
-from engine.browser_requests._http import compat as requests
+from freeAIModels.browser_requests._http import compat as requests
 
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,

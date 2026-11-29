@@ -1,7 +1,7 @@
 import subprocess
 import time
 
-SOCKSPROXY = "socks5://127.0.0.1:9150"
+SOCKSPROXY = "socks5://127.0.0.1:9050"
 MAXRETRY = 4
 
 

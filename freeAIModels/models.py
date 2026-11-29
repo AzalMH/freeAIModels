@@ -3,13 +3,13 @@ import importlib
 import pkgutil
 from typing import Any, Dict, List, Mapping, Optional, Union, cast
 
-from engine.AIbase import Provider, TTSProvider
+from freeAIModels.AIbase import Provider, TTSProvider
 
 
 # Import TTI base class
 BaseImages = None
 try:
-    from engine.TTI.base import BaseImages as BaseImagesClass
+    from freeAIModels.TTI.base import BaseImages as BaseImagesClass
 
     BaseImages = BaseImagesClass
     TTI_AVAILABLE = True
@@ -19,7 +19,7 @@ except ImportError:
 
 class _LLMModels:
     """
-    A class for managing LLM provider models in the engine package.
+    A class for managing LLM provider models in the freeAIModels package.
     """
 
     def list(self) -> Dict[str, List[str]]:
@@ -97,7 +97,7 @@ class _LLMModels:
             Dictionary mapping provider names to their available models
         """
         provider_models = {}
-        provider_packages = ["engine.llm", "engine.AISEARCH", "engine.STT"]
+        provider_packages = ["freeAIModels.llm"]
 
         for package_name in provider_packages:
             try:
@@ -135,7 +135,7 @@ class _LLMModels:
             Dictionary mapping provider names to detailed provider information
         """
         provider_details = {}
-        provider_packages = ["engine.llm", "engine.AISEARCH", "engine.STT"]
+        provider_packages = ["freeAIModels.llm"]
 
         for package_name in provider_packages:
             try:
@@ -207,7 +207,7 @@ class _LLMModels:
 
 class _TTSModels:
     """
-    A class for managing TTS provider voices in the engine package.
+    A class for managing TTS provider voices in the freeAIModels package.
     """
 
     def list(self) -> Dict[str, Union[List[str], Dict[str, str]]]:
@@ -274,12 +274,12 @@ class _TTSModels:
 
         try:
             # Import the TTS package specifically
-            tts_package = importlib.import_module("engine.TTS")
+            tts_package = importlib.import_module("freeAIModels.TTS")
 
             # Iterate through TTS modules
             for _, module_name, _ in pkgutil.iter_modules(tts_package.__path__):
                 try:
-                    module = importlib.import_module(f"engine.TTS.{module_name}")
+                    module = importlib.import_module(f"freeAIModels.TTS.{module_name}")
                     for attr_name in dir(module):
                         attr = getattr(module, attr_name)
                         if (
@@ -304,7 +304,7 @@ class _TTSModels:
 
 class _TTIModels:
     """
-    A class for managing TTI (Text-to-Image) provider models in the engine package.
+    A class for managing TTI (Text-to-Image) provider models in the freeAIModels package.
     """
 
     def list(self) -> Dict[str, List[str]]:
@@ -385,11 +385,11 @@ class _TTIModels:
             return {}
 
         provider_models = {}
-        tti_package = importlib.import_module("engine.TTI")
+        tti_package = importlib.import_module("freeAIModels.TTI")
 
         for _, module_name, _ in pkgutil.iter_modules(tti_package.__path__):
             try:
-                module = importlib.import_module(f"engine.TTI.{module_name}")
+                module = importlib.import_module(f"freeAIModels.TTI.{module_name}")
                 for attr_name in dir(module):
                     attr = getattr(module, attr_name)
                     if (
@@ -416,11 +416,11 @@ class _TTIModels:
             return {}
 
         provider_details = {}
-        tti_package = importlib.import_module("engine.TTI")
+        tti_package = importlib.import_module("freeAIModels.TTI")
 
         for _, module_name, _ in pkgutil.iter_modules(tti_package.__path__):
             try:
-                module = importlib.import_module(f"engine.TTI.{module_name}")
+                module = importlib.import_module(f"freeAIModels.TTI.{module_name}")
                 for attr_name in dir(module):
                     attr = getattr(module, attr_name)
                     if (

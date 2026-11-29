@@ -4,19 +4,19 @@ import time
 import uuid
 from typing import Any, Dict, Generator, List, Optional, Union, cast
 
-from engine.browser_requests._http.exceptions import RequestsError
-from engine.browser_requests._http.compat import Session
+from freeAIModels.browser_requests._http.exceptions import RequestsError
+from freeAIModels.browser_requests._http.compat import Session
 
-from engine.litagent import LitAgent
+from freeAIModels.litagent import LitAgent
 
 # Import base classes and utility structures
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,
@@ -419,7 +419,7 @@ class DeepAI(OpenAICompatibleProvider):
 
         try:
             # Use a temporary session for this class method
-            from engine.browser_requests._http.compat import Session
+            from freeAIModels.browser_requests._http.compat import Session
 
             Session()
 

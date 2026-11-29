@@ -35,7 +35,7 @@ DEFAULT_HEADERS = Headers(
         "Accept": "*/*",
         "Accept-Encoding": "gzip, deflate",
         "Connection": "keep-alive",
-        "User-Agent": "engine-http/1.0 (+stdlib)",
+        "User-Agent": "freeAIModels-http/1.0 (+stdlib)",
     }
 )
 

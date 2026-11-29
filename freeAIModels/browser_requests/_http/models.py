@@ -83,7 +83,7 @@ class Cookies:
     """A minimal, request-scoped cookie jar.
 
     Stores name -> value. Real per-domain/path/expiry semantics are not needed
-    by engine providers; they mostly ``update`` the jar manually and reuse it.
+    by freeAIModels providers; they mostly ``update`` the jar manually and reuse it.
     """
 
     __slots__ = ("_jar",)
