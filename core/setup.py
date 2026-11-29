@@ -17,9 +17,9 @@ COLORS = {
 MARKER = os.path.join(os.path.expanduser("~"), ".freeaimodels", "setupdone")
 
 COMPONENTS = [
-    {"key": "tor", "name": "Tor", "desc": "IP rotation and anonymity", "download": "10 MB", "installed": "75 MB", "cmd": "docker start tor-socks-proxy || docker run -d --name tor-socks-proxy -p 9150:9150 dperson/torproxy"},
-    {"key": "chrome", "name": "Chrome", "desc": "browser based providers", "download": "170 MB", "installed": "413 MB", "cmd": "agent-browser install"},
     {"key": "node", "name": "Node", "desc": "browser automation runtime", "download": "30 MB", "installed": "396 MB", "cmd": "apt-get install -y nodejs npm && npm install -g agent-browser"},
+    {"key": "chrome", "name": "Chrome", "desc": "browser based providers", "download": "170 MB", "installed": "413 MB", "cmd": "agent-browser install"},
+    {"key": "tor", "name": "Tor", "desc": "IP rotation and anonymity", "download": "10 MB", "installed": "75 MB", "cmd": "command -v docker >/dev/null 2>&1 || apt-get install -y docker.io; systemctl start docker 2>/dev/null; docker start tor-socks-proxy 2>/dev/null || docker run -d --name tor-socks-proxy -p 9150:9150 dperson/torproxy"},
 ]
 
 
