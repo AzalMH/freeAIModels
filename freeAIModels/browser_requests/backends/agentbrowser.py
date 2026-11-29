@@ -1,6 +1,6 @@
 """agent-browser CLI backend — drives Chrome through the shipped Rust CLI.
 
-This is the traditional engine path: one ``agent-browser`` subprocess call
+This is the traditional freeAIModels path: one ``agent-browser`` subprocess call
 per command. It is the *stealth workhorse* (the shipped ``launch.mutate``
 plugin clears Cloudflare Turnstile) at the cost of per-command process/IPC
 overhead (~100-300 ms). Use the native CDP backend when latency matters.
@@ -43,7 +43,7 @@ def find_agent_browser() -> str:
 
 
 def stealth_plugin_env() -> Dict[str, str]:
-    """Environment entries registering the engine stealth plugin."""
+    """Environment entries registering the freeAIModels stealth plugin."""
     plugin_path = os.path.join(
         os.path.dirname(os.path.dirname(__file__)), "agent_browser_stealth_plugin.py"
     )
@@ -55,7 +55,7 @@ def stealth_plugin_env() -> Dict[str, str]:
     registry = json.dumps(
         [
             {
-                "name": "engine-stealth",
+                "name": "freeAIModels-stealth",
                 "command": plugin_path,
                 "capabilities": ["launch.mutate"],
             }
@@ -160,12 +160,12 @@ class _CLI:
 class AgentBrowserBackend(BaseBackend):
     """Chrome-CDP-via-CLI backend (identical behavior to the legacy class)."""
 
-    engine = "agent-browser"
+    freeAIModels = "agent-browser"
 
     def __init__(
         self,
         session_id: str,
-        engine: Optional[str] = None,
+        freeAIModels: Optional[str] = None,
         host: str = "127.0.0.1",
         port: Optional[int] = None,
         user_data_dir: Optional[str] = None,
@@ -174,7 +174,7 @@ class AgentBrowserBackend(BaseBackend):
         mask_user_agent: bool = True,
         connect_timeout: int = 60,
     ) -> None:
-        # engine/mask_user_agent are accepted for uniform registry
+        # freeAIModels/mask_user_agent are accepted for uniform registry
         # construction; the CLI always talks to Chrome.
         self.session_id = session_id
         self.host = host

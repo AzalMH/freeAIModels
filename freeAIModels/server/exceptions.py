@@ -1,5 +1,5 @@
 """
-Custom exceptions for the engine API.
+Custom exceptions for the freeAIModels API.
 """
 
 import json
@@ -9,7 +9,25 @@ from typing import Optional
 from fastapi.responses import JSONResponse
 from starlette.status import HTTP_500_INTERNAL_SERVER_ERROR
 
-from .request_models import ErrorDetail, ErrorResponse
+try:
+    from freeAIModels.llm.pydantic_imports import BaseModel, Field
+except ImportError:
+    from pydantic import BaseModel, Field
+
+
+class ErrorDetail(BaseModel):
+    """Error detail structure compatible with OpenAI API."""
+
+    message: str
+    type: str = "server_error"
+    param: Optional[str] = None
+    code: Optional[str] = None
+
+
+class ErrorResponse(BaseModel):
+    """Error response structure compatible with OpenAI API."""
+
+    error: ErrorDetail
 
 
 def clean_text(text):

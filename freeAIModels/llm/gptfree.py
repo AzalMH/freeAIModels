@@ -1,20 +1,20 @@
 import base64
-from engine import LitAgent
+from freeAIModels import LitAgent
 import json
 import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, Generator, List, Optional, Union, cast
 
-from engine.browser_requests._http import compat as requests
+from freeAIModels.browser_requests._http import compat as requests
 
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,
@@ -165,7 +165,7 @@ class Completions(BaseCompletions):
             f"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={firebase_api_key}"
         )
         import subprocess as _sp
-        from engine.browser_requests._http import compat as _req
+        from freeAIModels.browser_requests._http import compat as _req
         _tor = "socks5://127.0.0.1:9150"
         _attempts = [{}, {"http": _tor, "https": _tor}]
         last = None
@@ -371,7 +371,7 @@ class GptFree(OpenAICompatibleProvider):
     GptFree - A free OpenAI-compatible provider via gptfree.com
 
     Usage:
-        from engine.llm import GptFree
+        from freeAIModels.llm import GptFree
 
         client = GptFree()
 

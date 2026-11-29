@@ -1,6 +1,6 @@
-"""Backend contract shared by every browser engine driver.
+"""Backend contract shared by every browser freeAIModels driver.
 
-A backend owns the engine-specific details (CLI bridge vs native CDP socket)
+A backend owns the freeAIModels-specific details (CLI bridge vs native CDP socket)
 behind one async interface used by :class:`...browser_requests.cdp.CDPSession`
 — the compatible facade. Swapping backends never changes provider code.
 """
@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 class BaseBackend(ABC):
     """Abstract async browser backend."""
 
-    engine: str = "abstract"
+    freeAIModels: str = "abstract"
 
     # Network instrumentation (populated by native backends; CLI keeps empty).
     network_requests: List[dict]
@@ -24,7 +24,7 @@ class BaseBackend(ABC):
 
     @abstractmethod
     async def start(self) -> None:
-        """Make the engine ready (launch/connect; open a working tab)."""
+        """Make the freeAIModels ready (launch/connect; open a working tab)."""
 
     @abstractmethod
     async def navigate(self, url: str, force: bool = False) -> None:
@@ -91,7 +91,7 @@ class BaseBackend(ABC):
 
     @abstractmethod
     async def close(self) -> None:
-        """Release engine resources (tab close, process stop, disconnect)."""
+        """Release freeAIModels resources (tab close, process stop, disconnect)."""
 
 
 __all__ = ["BaseBackend"]

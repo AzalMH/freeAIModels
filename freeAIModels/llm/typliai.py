@@ -11,16 +11,16 @@ import uuid
 from typing import Any, Dict, Generator, List, Optional, Union, cast
 from urllib.parse import unquote
 
-from engine.browser_requests._http.compat import Session
+from freeAIModels.browser_requests._http.compat import Session
 
-from engine.litagent import LitAgent
-from engine.llm.base import (
+from freeAIModels.litagent import LitAgent
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,
@@ -68,7 +68,18 @@ class Completions(BaseCompletions):
             )
 
     def _rotate_tor(self) -> None:
-        """Restart the Tor container to obtain a fresh exit IP."""
+        """Restart the Tor service to obtain a fresh exit IP."""
+        try:
+            # Try systemctl first (system Tor)
+            subprocess.run(
+                ["systemctl", "restart", "tor"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+            )
+        except Exception:
+            pass
+        # Fallback to docker if systemctl fails
         try:
             subprocess.run(
                 ["docker", "restart", "tor-socks-proxy"],
@@ -86,7 +97,7 @@ class Completions(BaseCompletions):
         payload: dict,
         timeout: Optional[int],
         proxies: Optional[Dict[str, str]],
-        max_rotations: int = 2,
+        max_rotations: int = 5,
     ):
         """POST to TypliAI, rotating the Tor exit IP and retrying on 402/out-of-credits."""
         last_exc: Optional[Exception] = None
@@ -96,7 +107,7 @@ class Completions(BaseCompletions):
                 headers=self._client.headers,
                 json=payload,
                 stream=True,
-                timeout=timeout or self._client.timeout,
+                timeout=timeout or 120,
                 impersonate="chrome120",
                 proxies=proxies or self._client.proxies,
             )
@@ -327,7 +338,12 @@ class TypliAI(OpenAICompatibleProvider):
 
     def __init__(self, timeout: int = 60, proxies: Optional[dict] = None, browser: str = "chrome"):
         self.timeout = timeout
-        self.proxies = proxies or {}
+        # Default to system Tor (socks5://127.0.0.1:9050) for IP rotation
+        default_proxies = {
+            "http": "socks5://127.0.0.1:9050",
+            "https": "socks5://127.0.0.1:9050",
+        }
+        self.proxies = proxies or default_proxies
         # Use the new chat2 API endpoint
         self.api_endpoint = "https://typli.ai/api/chat2"
 

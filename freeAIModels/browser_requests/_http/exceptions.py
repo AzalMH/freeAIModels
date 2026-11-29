@@ -16,7 +16,7 @@ from ...exceptions import (
 
 
 class HTTPLLError(engineE):
-    """Base class for all errors raised by :mod:`engine.browser_requests._http`."""
+    """Base class for all errors raised by :mod:`freeAIModels.browser_requests._http`."""
 
 
 class HTTPError(HTTPLLError, APIConnectionError):
@@ -63,7 +63,7 @@ _RATELIMIT_STATUS = {202, 301, 403, 400, 429, 418}
 def status_to_exception(status_code: int, url: str) -> engineE:
     """Map an HTTP status code onto the project's exception vocabulary.
 
-    Reuses the exact rules from :class:`engine.search.http_client.HttpClient`.
+    Reuses the exact rules from :class:`freeAIModels.search.http_client.HttpClient`.
     """
     if status_code in _RATELIMIT_STATUS:
         return RatelimitE(f"{url} {status_code} Rate limit")

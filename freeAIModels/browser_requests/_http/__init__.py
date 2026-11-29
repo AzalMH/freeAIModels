@@ -1,13 +1,13 @@
-"""engine.browser_requests._http — a lightweight, zero-dependency, httpx-style HTTP client.
+"""freeAIModels.browser_requests._http — a lightweight, zero-dependency, httpx-style HTTP client.
 
 Public API::
 
-    from engine.browser_requests._http import Client, AsyncClient, get, post
-    from engine.browser_requests._http import Response, Headers, Cookies
+    from freeAIModels.browser_requests._http import Client, AsyncClient, get, post
+    from freeAIModels.browser_requests._http import Response, Headers, Cookies
 
 Plain traffic runs on the Python stdlib only. Browser TLS impersonation is
 available *behind a seam*: pass ``impersonate="chrome124"`` and the client routes
-through an optional ``primp`` backend (install ``engine[impersonate]``),
+through an optional ``primp`` backend (install ``freeAIModels[impersonate]``),
 never for ordinary API calls.
 """
 

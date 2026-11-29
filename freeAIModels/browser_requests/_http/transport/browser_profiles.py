@@ -93,7 +93,7 @@ def normalize_browser_type(item: str | None) -> str | None:
 
 # The synthetic values our plain (non-impersonated) client puts on every request.
 # When impersonating we drop them so the browser-realistic values win.
-_LIB_DEFAULT_UA = "engine-http/1.0 (+stdlib)"
+_LIB_DEFAULT_UA = "freeAIModels-http/1.0 (+stdlib)"
 
 _FAMILY_RE = re.compile(r"^(chrome|edge|safari|firefox|tor|deku|okhttp)(\d*)")
 

@@ -111,7 +111,7 @@ class CDPClient:
                 if not transient:
                     raise
                 if attempt == 2 and not self.ws_path:
-                    # Stop hammering "/" — perhaps this engine keeps its
+                    # Stop hammering "/" — perhaps this freeAIModels keeps its
                     # browser socket at a discovered path (Chrome-style).
                     import urllib.request
 

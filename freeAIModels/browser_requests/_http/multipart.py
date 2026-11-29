@@ -1,6 +1,6 @@
 """``multipart/form-data`` encoder for ``files=`` / ``data=`` bodies.
 
-Produces a fully-buffered body. Uploads in engine are small (STT audio,
+Produces a fully-buffered body. Uploads in freeAIModels are small (STT audio,
 images), so streaming the encode is not required.
 """
 

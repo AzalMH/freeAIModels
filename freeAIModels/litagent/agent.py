@@ -12,7 +12,7 @@ import threading
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Set, Tuple, cast
 
-from engine.litagent.constants import BROWSERS, DEVICES, FINGERPRINTS, OS_VERSIONS
+from freeAIModels.litagent.constants import BROWSERS, DEVICES, FINGERPRINTS, OS_VERSIONS
 
 
 class LitAgent:

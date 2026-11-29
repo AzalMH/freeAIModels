@@ -1,17 +1,17 @@
 from litprinter import ic
 """
-Requests package for engine.
+Requests package for freeAIModels.
 
-Exposes a modular, engine-agnostic Chrome DevTools Protocol (CDP) client
+Exposes a modular, freeAIModels-agnostic Chrome DevTools Protocol (CDP) client
 plus a convenience helper, :func:`get_args_from_cdp`, that returns
 browser-derived cookies, user-agent and headers ready to pass into a
 ``curl_cffi`` session.
 
-Engines (``CDPSession(engine=...)`` or ``ENGINE_BROWSER_ENGINE``):
+Engines (``CDPSession(freeAIModels=...)`` or ``ENGINE_BROWSER_ENGINE``):
 
 * ``agent-browser`` — Chrome via the agent-browser CLI (default; the
   shipped stealth plugin clears Cloudflare Turnstile headless);
-* ``lightpanda`` — ~40 MB Zig headless engine driven by our own zero-dep
+* ``lightpanda`` — ~40 MB Zig headless freeAIModels driven by our own zero-dep
   CDP client over one persistent WebSocket (fastest, lowest RAM);
 * ``chrome`` — real stealth Chrome driven by our own CDP client;
 * ``native`` — lightpanda when available (headless), else chrome.

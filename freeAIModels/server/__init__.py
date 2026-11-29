@@ -1,6 +1,5 @@
-# engine/server/__init__.py
+# freeAIModels/server/__init__.py
 from .exceptions import APIError
-from .routes import Api
 
 
 # Import server functions lazily to avoid module execution issues
@@ -41,20 +40,12 @@ def initialize_provider_map():
     return _init_provider_map()
 
 
-def initialize_tti_provider_map():
-    from .providers import initialize_tti_provider_map as _init_tti_provider_map
-
-    return _init_tti_provider_map()
-
-
 __all__ = [
     "create_app",
     "run_api",
     "start_server",
-    "Api",
     "get_server_config",
     "get_app_config",
     "APIError",
     "initialize_provider_map",
-    "initialize_tti_provider_map",
 ]

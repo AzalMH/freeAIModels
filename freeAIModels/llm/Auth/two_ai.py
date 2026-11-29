@@ -1,17 +1,17 @@
 import json
-from engine import LitAgent
+from freeAIModels import LitAgent
 import time
 import uuid
 from typing import Any, Dict, Generator, List, Optional, cast
 
 # Import base classes and utilities from llm provider stack
-from engine.llm.base import (
+from freeAIModels.llm.base import (
     BaseChat,
     BaseCompletions,
     OpenAICompatibleProvider,
     SimpleModelList,
 )
-from engine.llm.utils import (
+from freeAIModels.llm.utils import (
     ChatCompletion,
     ChatCompletionChunk,
     ChatCompletionMessage,

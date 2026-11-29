@@ -3,7 +3,7 @@ import uuid
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union, cast
 
-from engine.llm.pydantic_imports import BaseModel, Field, StrictInt, StrictStr
+from freeAIModels.llm.pydantic_imports import BaseModel, Field, StrictInt, StrictStr
 
 # --- OpenAI Response Structure Mimics ---
 # Moved here for reusability across different OpenAI-compatible providers
@@ -116,7 +116,7 @@ class ModelData(BaseModel):
     id: StrictStr
     object: StrictStr = "model"
     created: StrictInt = int(time.time())
-    owned_by: StrictStr = "engine"
+    owned_by: StrictStr = "freeAIModels"
     permission: Optional[List[Dict[str, Any]]] = None
     root: Optional[StrictStr] = None
     parent: Optional[StrictStr] = None
@@ -386,6 +386,7 @@ def get_last_user_message(messages: List[Dict[str, Any]]) -> str:
 def count_tokens(text_or_messages: Any) -> int:
     """
     Count tokens in a string or a list of messages using tiktoken.
+    Falls back to simple estimation if tiktoken is unavailable or fails.
 
     Args:
         text_or_messages: A string or a list of messages (string or any type).
@@ -393,19 +394,46 @@ def count_tokens(text_or_messages: Any) -> int:
     Returns:
         int: Number of tokens.
     """
-    import tiktoken
+    try:
+        import tiktoken
+    except Exception:
+        # tiktoken not available, use simple estimation
+        if isinstance(text_or_messages, str):
+            return max(1, len(text_or_messages) // 4)
+        elif isinstance(text_or_messages, list):
+            total = 0
+            for m in text_or_messages:
+                if isinstance(m, str):
+                    total += max(1, len(m) // 4)
+                else:
+                    total += max(1, len(str(m)) // 4)
+            return total
+        return 0
 
-    if isinstance(text_or_messages, str):
-        enc = tiktoken.encoding_for_model("gpt-4o")
-        return len(enc.encode(text_or_messages))
-    elif isinstance(text_or_messages, list):
-        enc = tiktoken.encoding_for_model("gpt-4o")
-        total = 0
-        for m in text_or_messages:
-            if isinstance(m, str):
-                total += len(enc.encode(m))
-            else:
-                total += len(enc.encode(str(m)))
-        return total
-    else:
+    try:
+        if isinstance(text_or_messages, str):
+            enc = tiktoken.encoding_for_model("gpt-4o")
+            return len(enc.encode(text_or_messages))
+        elif isinstance(text_or_messages, list):
+            enc = tiktoken.encoding_for_model("gpt-4o")
+            total = 0
+            for m in text_or_messages:
+                if isinstance(m, str):
+                    total += len(enc.encode(m))
+                else:
+                    total += len(enc.encode(str(m)))
+            return total
+        return 0
+    except Exception:
+        # tiktoken failed (e.g., encoding not available in frozen env), fall back
+        if isinstance(text_or_messages, str):
+            return max(1, len(text_or_messages) // 4)
+        elif isinstance(text_or_messages, list):
+            total = 0
+            for m in text_or_messages:
+                if isinstance(m, str):
+                    total += max(1, len(m) // 4)
+                else:
+                    total += max(1, len(str(m)) // 4)
+            return total
         return 0

@@ -1,4 +1,4 @@
-"""Authentication primitives for :mod:`engine.browser_requests._http`.
+"""Authentication primitives for :mod:`freeAIModels.browser_requests._http`.
 
 Mirrors the ``requests`` auth-object model so a credential bundle can be handed
 to ``auth=`` and applied transparently. ``BasicAuth`` and ``BearerAuth`` stamp a

@@ -18,13 +18,13 @@ from litprinter import ic
 # Constants
 DEFAULT_FETCH_TIMEOUT = 10
 DEFAULT_CACHE_TTL = 86400  # 24 hours in seconds
-CACHE_DIR = Path(tempfile.gettempdir()) / "engine"
+CACHE_DIR = Path(tempfile.gettempdir()) / "freeAIModels"
 
 
 class ModelFetcherCache:
     """Thread-safe file-based cache for model lists with TTL support.
 
-    Stores cached model data in the system temp directory under `engine/model_cache.json`
+    Stores cached model data in the system temp directory under `freeAIModels/model_cache.json`
     with per-provider expiration times. Supports disabling via `ENGINE_NO_MODEL_CACHE`
     env var.
 
