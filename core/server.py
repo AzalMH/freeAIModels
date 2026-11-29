@@ -9,7 +9,6 @@ sys.path.insert(0, "/opt/unified-gateway")
 
 from core.watermark import printbanner, verify, getbanner
 from core.keys import checkauth
-from core.sanitize import sanitizeexc
 from core.rotation import rotate, shouldrotate, MAXRETRY
 from core.backends import freeAIModels
 from core.registry import buildregistry
@@ -77,9 +76,13 @@ def error(status):
 
 
 def fallback(body, public, stream):
+    tried = 0
     for mid, t in REGISTRY.items():
         if t["kind"] != "provider":
             continue
+        if tried >= 8:
+            break
+        tried += 1
         try:
             obj = PROVS[t["provider"]]()
             res = obj.chat.completions.create(model=t["model"], messages=body["messages"], stream=stream)
@@ -135,7 +138,7 @@ async def chat(req: Request):
             if attempt + 1 < MAXRETRY:
                 rotate()
                 continue
-            return JSONResponse({"error": {"message": sanitizeexc(e), "type": "api_error"}}, status_code=502)
+            return JSONResponse({"error": {"message": "model unavailable", "type": "api_error"}}, status_code=502)
     return error(502)
 
 
