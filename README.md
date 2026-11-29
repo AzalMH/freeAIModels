@@ -1,6 +1,6 @@
 # Unified Gateway
 
-> **Unified OpenAI-compatible gateway with 66 models (4 backends + 40 free providers + 22 TypliAI models).**
+> **Unified OpenAI-compatible gateway aggregating multiple free LLM providers.**
 
 [![Release](https://img.shields.io/github/v/release/AzalMH/freeAIModels?include_prereleases)](https://github.com/AzalMH/freeAIModels/releases)
 [![SHA256](https://img.shields.io/badge/SHA256-verified-green)](SHA256SUMS)
