@@ -34,11 +34,8 @@ def loadproviders():
 
 def buildregistry(clients):
     reg = {}
-    backends = {}
-    for cname, cfg in clients.items():
-        backends[cname] = {"url": cfg["url"], "key": cfg["key"]}
-        for mid, up in cfg["models"].items():
-            reg[mid] = {"kind": "backend", "backend": cname, "model": up}
+    for mid, cfg in clients.items():
+        reg[mid] = {"kind": "backend", "url": cfg["url"], "key": cfg["key"], "model": cfg["model"]}
 
     provs = loadproviders()
     idx = 0
@@ -50,4 +47,4 @@ def buildregistry(clients):
         for m in models:
             idx += 1
             reg["modelset" + str(idx)] = {"kind": "provider", "provider": cls, "model": m}
-    return reg, backends, provs
+    return reg, provs
