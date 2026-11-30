@@ -40,9 +40,7 @@ chmod +x "/tmp/${BINARY_NAME}"
 
 # Verify binary works
 echo "🧪 Verifying binary..."
-timeout 5 "/tmp/${BINARY_NAME}" >/dev/null 2>&1
-rc=$?
-if [[ $rc -ne 124 && $rc -ne 0 ]]; then
+if ! timeout 5 "/tmp/${BINARY_NAME}" 2>&1 | grep -q "Unified Gateway"; then
     echo "❌ Binary verification failed"
     exit 1
 fi
