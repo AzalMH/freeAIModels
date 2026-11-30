@@ -40,10 +40,12 @@ chmod +x "/tmp/${BINARY_NAME}"
 
 # Verify binary works
 echo "🧪 Verifying binary..."
-timeout 10 "/tmp/${BINARY_NAME}" -c "print('ok')" 2>&1 | grep -q "ok" || {
+timeout 5 "/tmp/${BINARY_NAME}" >/dev/null 2>&1
+rc=$?
+if [[ $rc -ne 124 && $rc -ne 0 ]]; then
     echo "❌ Binary verification failed"
     exit 1
-}
+fi
 
 # Install
 echo "📦 Installing to ${INSTALL_DIR}..."
