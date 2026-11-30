@@ -64,11 +64,12 @@ fi
 # Start Tor
 sudo systemctl enable --now tor 2>/dev/null || service tor start
 
-# Create systemd service (optional)
-read -p "Create systemd service for auto-start? [y/N] " -n 1 -r
-echo
-if [[ $REPLY =~ ^[Yy]$ ]]; then
-    sudo tee /etc/systemd/system/unified-gateway.service >/dev/null <<EOF
+# Create systemd service (optional, only when interactive)
+if [[ -t 0 ]]; then
+    read -p "Create systemd service for auto-start? [y/N] " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        sudo tee /etc/systemd/system/unified-gateway.service >/dev/null <<EOF
 [Unit]
 Description=Unified Gateway
 After=network.target tor.service
@@ -85,9 +86,10 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
-    sudo systemctl daemon-reload
-    sudo systemctl enable --now unified-gateway
-    echo "✅ Systemd service created and started"
+        sudo systemctl daemon-reload
+        sudo systemctl enable --now unified-gateway
+        echo "✅ Systemd service created and started"
+    fi
 fi
 
 echo ""
